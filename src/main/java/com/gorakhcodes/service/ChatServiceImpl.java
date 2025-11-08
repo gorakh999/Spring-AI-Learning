@@ -4,6 +4,7 @@ import com.gorakhcodes.entity.Tut;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
@@ -38,17 +39,32 @@ public class ChatServiceImpl implements ChatService{
     @Override
     public String chatTemplate(){
 
-        String template = "What is {techname}? tell me also about {techName2}";
-        PromptTemplate strTemplate = PromptTemplate.builder().template(template).build();
+//        var systemPromptTemplate = SystemPromptTemplate.builder()
+//                .template("You are a helpful coding assistant. You are an expert in coding")
+//                .build();
+//
+//        var systemMessage = systemPromptTemplate.createMessage();
+//
+//        var userPromptTemplate = PromptTemplate.builder()
+//                .template("What is {techName1}? tell me also about {techName2}")
+//                .build();
+//
+//        var userMessage = userPromptTemplate.createMessage(Map.of(
+//                "techName1", "Spring",
+//                "techName2", "Spring MVC"
+//        ));
+//
+//        var prompt = new Prompt(systemMessage, userMessage);
 
-        String renderedMsg = strTemplate.render(Map.of(
-                "techname", "Spring",
-                "techName2", "spring exception"
-        ));
+//        return this.chatClient.prompt(prompt).call().content();
 
-        Prompt prompt = new Prompt(renderedMsg);
 
-        return this.chatClient.prompt(prompt).call().content();
+        return this.chatClient
+                .prompt()
+                .system(system -> system.text("You are a helpful coding assistant. You are an expert in coding"))
+                .user(user -> user.text("What is {techName1}? tell me also about {techName2}").params(Map.of("techName1", "Python", "techName2", "Java")))
+                .call()
+                .content();
     }
 
 }
