@@ -1,1 +1,1 @@
-Explain the coding concepts {concept}
+Query: {concept}
