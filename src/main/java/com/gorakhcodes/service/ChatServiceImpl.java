@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.Map;
@@ -38,6 +39,16 @@ public class ChatServiceImpl implements ChatService{
                 .system(system -> system.text(systemMessage))
                 .user(user -> user.text(userMessage).param("concept", query))
                 .call()
+                .content();
+    }
+
+    @Override
+    public Flux<String> streamChat(String query) {
+        return this.chatClient
+                .prompt()
+                .system(system -> system.text(systemMessage))
+                .user(user -> user.text(userMessage).param("concept", query))
+                .stream()
                 .content();
     }
 

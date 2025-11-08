@@ -18,7 +18,7 @@ public class AIConfig {
         return builder
                 .defaultAdvisors(new TokenPrintAdvisor(), new SafeGuardAdvisor(List.of("game", "politics", "religion")))
                 .defaultOptions(OpenAiChatOptions.builder()
-                        .maxTokens(200)
+
                         .build())
                 .build();
     }
