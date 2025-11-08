@@ -3,10 +3,12 @@ package com.gorakhcodes.service;
 import com.gorakhcodes.entity.Tut;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ChatServiceImpl implements ChatService{
@@ -33,34 +35,20 @@ public class ChatServiceImpl implements ChatService{
         return content;
     }
 
+    @Override
+    public String chatTemplate(){
 
+        String template = "What is {techname}? tell me also about {techName2}";
+        PromptTemplate strTemplate = PromptTemplate.builder().template(template).build();
 
-//    @Override
-//    public List<Tut> chat(String query) {
-//
-////        String prompt = "tell me about Virat Kohli?";
-//
-//        // call the llm for response
-////        String content = chatClient
-////                .prompt()
-////                .user(prompt)
-////                .system("As as expert in cricket")
-////                .call()
-////                .content();
-//
-////        String prompt = "tell me about Virat Kohli?";
-//
-//        Prompt prompt1 = new Prompt(query);
-//
-//        List<Tut> tutorials = chatClient
-//                .prompt(prompt1)
-//                .call()
-//                .entity(new ParameterizedTypeReference<List<Tut>>() {
-//                });
-//
-//
-//        return tutorials;
-//    }
+        String renderedMsg = strTemplate.render(Map.of(
+                "techname", "Spring",
+                "techName2", "spring exception"
+        ));
 
+        Prompt prompt = new Prompt(renderedMsg);
+
+        return this.chatClient.prompt(prompt).call().content();
+    }
 
 }
