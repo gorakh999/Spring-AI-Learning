@@ -3,6 +3,7 @@ package com.gorakhcodes.service;
 import com.gorakhcodes.entity.Tut;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
@@ -31,11 +32,11 @@ public class ChatServiceImpl implements ChatService{
     }
 
     @Override
-    public String chatTemplate(String query){
+    public String chatTemplate(String query, String userId) {
 
         return this.chatClient
                 .prompt()
-//                .advisors(new SimpleLoggerAdvisor())
+                .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, userId))
                 .system(system -> system.text(systemMessage))
                 .user(user -> user.text(userMessage).param("concept", query))
                 .call()
