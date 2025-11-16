@@ -7,6 +7,9 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
+import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.Resource;
@@ -15,6 +18,7 @@ import reactor.core.publisher.Flux;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class ChatServiceImpl implements ChatService{
@@ -30,6 +34,9 @@ public class ChatServiceImpl implements ChatService{
     public ChatServiceImpl(ChatClient chatClient){
         this.chatClient = chatClient;
     }
+
+    @Autowired
+    private VectorStore vectorStore;
 
     @Override
     public String chatTemplate(String query, String userId) {
@@ -52,5 +59,13 @@ public class ChatServiceImpl implements ChatService{
                 .stream()
                 .content();
     }
+
+    @Override
+    public void saveData(List<String> dataList) {
+        List<Document> documentLists = dataList.stream().map(Document::new).toList();
+
+        vectorStore.add(documentLists);
+    }
+
 
 }
