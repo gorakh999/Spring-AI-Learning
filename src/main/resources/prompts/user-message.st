@@ -1,1 +1,2 @@
-Query: {concept}
+User Query:
+{query}
