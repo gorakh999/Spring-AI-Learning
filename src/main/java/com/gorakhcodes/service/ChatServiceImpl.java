@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor;
+import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -48,24 +49,24 @@ public class ChatServiceImpl implements ChatService{
 
         // load data from vector database
         // similar result user query
-        SearchRequest searchRequest = SearchRequest.builder()
-                .topK(3)
-                .similarityThreshold(0.6)
-                .query(query)
-                .build();
-
-        List<Document> similarDocs = vectorStore.similaritySearch(searchRequest);
-
-        List<String> documentList = similarDocs.stream().map(Document::getText).toList();
-
-        String contextData = String.join(", ", documentList);
-
-        logger.info("Context Data: {}", contextData);
+//        SearchRequest searchRequest = SearchRequest.builder()
+//                .topK(3)
+//                .similarityThreshold(0.6)
+//                .query(query)
+//                .build();
+//
+//        List<Document> similarDocs = vectorStore.similaritySearch(searchRequest);
+//
+//        List<String> documentList = similarDocs.stream().map(Document::getText).toList();
+//
+//        String contextData = String.join(", ", documentList);
+//
+//        logger.info("Context Data: {}", contextData);
 
         return this.chatClient
                 .prompt()
-
-                .system(system -> system.text(systemMessage).param("documents", contextData))
+                .advisors(new QuestionAnswerAdvisor(vectorStore))
+//                .system(system -> system.text(systemMessage).param("documents", contextData))
                 .user(user -> user.text(userMessage).param("query", query))
                 .call()
                 .content();
