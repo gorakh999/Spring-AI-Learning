@@ -11,6 +11,8 @@ import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,9 +65,18 @@ public class ChatServiceImpl implements ChatService{
 //
 //        logger.info("Context Data: {}", contextData);
 
+        var advisor = RetrievalAugmentationAdvisor.builder()
+                .documentRetriever(VectorStoreDocumentRetriever.builder()
+                        .similarityThreshold(0.5)
+                        .topK(3)
+                        .vectorStore(vectorStore)
+                        .build())
+                .build();
+
         return this.chatClient
                 .prompt()
-                .advisors(new QuestionAnswerAdvisor(vectorStore))
+//                .advisors(new QuestionAnswerAdvisor(vectorStore))
+                .advisors(advisor)
 //                .system(system -> system.text(systemMessage).param("documents", contextData))
                 .user(user -> user.text(userMessage).param("query", query))
                 .call()
