@@ -12,8 +12,11 @@ import reactor.core.publisher.Flux;
 @RestController
 public class MyController {
 
-    @Autowired
     private ChatService chatService;
+
+    public MyController(ChatService chatService){
+        this.chatService = chatService;
+    }
 
     @GetMapping("/")
     public String home() {
@@ -21,15 +24,9 @@ public class MyController {
     }
 
     @GetMapping("/chat")
-    public ResponseEntity<String> chat(@RequestParam(value = "q", required = true) String q,
-        @RequestHeader("userId") String userId){
+    public ResponseEntity<String> chat(@RequestParam(value = "q") String userQuery){
 
-        return ResponseEntity.ok(chatService.chatTemplate(q, userId));
+        return ResponseEntity.ok(chatService.getResponse(userQuery));
     }
 
-    @GetMapping("/stream-chat")
-    public ResponseEntity<Flux<String>> streamChat(@RequestParam(value = "q", required = true) String q){
-
-        return ResponseEntity.ok(chatService.streamChat(q));
-    }
 }

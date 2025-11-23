@@ -21,32 +21,11 @@ public class AIConfig {
 
     private Logger logger = LoggerFactory.getLogger(AIConfig.class);
 
-//    @Bean
-//    public ChatMemory chatMemory(JdbcChatMemoryRepository jdbcChatMemoryRepository){
-//        return MessageWindowChatMemory.builder()
-//                .chatMemoryRepository(jdbcChatMemoryRepository)
-//                .maxMessages(5)
-//                .build();
-//    }
-
     @Bean
-    public ChatMemory chatMemory(){
-        InMemoryChatMemoryRepository chatMemoryRepository = new InMemoryChatMemoryRepository();
-        return MessageWindowChatMemory.builder()
-                .maxMessages(5)
-                .chatMemoryRepository(chatMemoryRepository)
-                .build();
-    }
-
-    @Bean
-    public ChatClient chatClient(ChatClient.Builder builder, ChatMemory chatMemory){
-
-        logger.info("ChatMemory Implementation class: " + chatMemory.getClass().getName());
-
-        MessageChatMemoryAdvisor messageChatMemoryAdvisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
+    public ChatClient chatClient(ChatClient.Builder builder){
 
         return builder
-                .defaultAdvisors(messageChatMemoryAdvisor, new TokenPrintAdvisor(), new SafeGuardAdvisor(List.of("game")))
+                .defaultAdvisors(new SimpleLoggerAdvisor(), new SafeGuardAdvisor(List.of("game")))
                 .defaultOptions(OpenAiChatOptions.builder()
                         .model("gpt-4o-mini")
                         .temperature(0.3)

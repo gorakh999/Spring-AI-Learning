@@ -12,6 +12,11 @@ import org.springframework.ai.chat.prompt.PromptTemplate;
 import org.springframework.ai.chat.prompt.SystemPromptTemplate;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
+import org.springframework.ai.rag.generation.augmentation.ContextualQueryAugmenter;
+import org.springframework.ai.rag.preretrieval.query.expansion.MultiQueryExpander;
+import org.springframework.ai.rag.preretrieval.query.transformation.RewriteQueryTransformer;
+import org.springframework.ai.rag.preretrieval.query.transformation.TranslationQueryTransformer;
+import org.springframework.ai.rag.retrieval.join.ConcatenationDocumentJoiner;
 import org.springframework.ai.rag.retrieval.search.VectorStoreDocumentRetriever;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -39,57 +44,43 @@ public class ChatServiceImpl implements ChatService{
     @Value("classpath:prompts/system-message.st")
     private Resource systemMessage;
 
-    public ChatServiceImpl(ChatClient chatClient){
-        this.chatClient = chatClient;
-    }
-
-    @Autowired
     private VectorStore vectorStore;
 
-    @Override
-    public String chatTemplate(String query, String userId) {
-
-        // load data from vector database
-        // similar result user query
-//        SearchRequest searchRequest = SearchRequest.builder()
-//                .topK(3)
-//                .similarityThreshold(0.6)
-//                .query(query)
-//                .build();
-//
-//        List<Document> similarDocs = vectorStore.similaritySearch(searchRequest);
-//
-//        List<String> documentList = similarDocs.stream().map(Document::getText).toList();
-//
-//        String contextData = String.join(", ", documentList);
-//
-//        logger.info("Context Data: {}", contextData);
-
-        var advisor = RetrievalAugmentationAdvisor.builder()
-                .documentRetriever(VectorStoreDocumentRetriever.builder()
-                        .similarityThreshold(0.5)
-                        .topK(3)
-                        .vectorStore(vectorStore)
-                        .build())
-                .build();
-
-        return this.chatClient
-                .prompt()
-//                .advisors(new QuestionAnswerAdvisor(vectorStore))
-                .advisors(advisor)
-//                .system(system -> system.text(systemMessage).param("documents", contextData))
-                .user(user -> user.text(userMessage).param("query", query))
-                .call()
-                .content();
+    public ChatServiceImpl(ChatClient chatClient, VectorStore vectorStore){
+        this.chatClient = chatClient;
+        this.vectorStore = vectorStore;
     }
 
+
+
     @Override
-    public Flux<String> streamChat(String query) {
+    public String getResponse(String userQuery) {
+
+        var advisor = RetrievalAugmentationAdvisor.builder()
+                .queryTransformers(
+                        RewriteQueryTransformer.builder()
+                                .chatClientBuilder(chatClient.mutate().clone())
+                                .build(),
+                        TranslationQueryTransformer.builder().chatClientBuilder(chatClient.mutate().clone()).targetLanguage("hindi").build()
+                        )
+                .queryExpander(MultiQueryExpander.builder().chatClientBuilder(chatClient.mutate().clone()).build())
+                .documentRetriever(
+                        VectorStoreDocumentRetriever.builder()
+                                .vectorStore(vectorStore)
+                                .topK(3)
+                                .similarityThreshold(0.3)
+                                .build()
+                        )
+                .documentJoiner(new ConcatenationDocumentJoiner())
+                .queryAugmenter(ContextualQueryAugmenter.builder().build())
+                .build();
+
+        // Actual call to llm
         return this.chatClient
                 .prompt()
-                .system(system -> system.text(systemMessage))
-                .user(user -> user.text(userMessage).param("concept", query))
-                .stream()
+                .advisors(advisor)
+                .user(userQuery)
+                .call()
                 .content();
     }
 

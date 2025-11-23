@@ -7,9 +7,7 @@ import java.util.List;
 
 public interface ChatService {
 
-    String chatTemplate(String query, String userId);
-
-    Flux<String> streamChat(String query);
+    String getResponse(String userQuery);
 
     void saveData(List<String> dataList);
 }
