@@ -1,6 +1,7 @@
 package com.gorakhcodes.service;
 
 import com.gorakhcodes.tool.SimpleDateTimeTool;
+import com.gorakhcodes.tool.WeatherTool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -14,11 +15,11 @@ public class ChatServiceImpl implements ChatService{
 
     private ChatClient chatClient;
 
-    @Value("${app.weather.api-key}")
-    private String weatherApiKey;
+    private WeatherTool weatherTool;
 
-    public ChatServiceImpl(ChatClient chatClient){
+    public ChatServiceImpl(ChatClient chatClient, WeatherTool weatherTool){
         this.chatClient = chatClient;
+        this.weatherTool = weatherTool;
     }
 
     @Override
@@ -27,7 +28,7 @@ public class ChatServiceImpl implements ChatService{
         // Actual call to llm
         return this.chatClient
                 .prompt()
-                .tools(new SimpleDateTimeTool())
+                .tools(new SimpleDateTimeTool(), weatherTool)
                 .user(userQuery)
                 .call()
                 .content();
